@@ -10,7 +10,7 @@
 
             @include('sections.hero')
             @include('sections.scanner-feature')
-            @include('sections.encyclopedia')
+            @include('sections.encyclopedia-cards')
             @include('sections.workflow')
             @include('sections.testimonials')
             @include('sections.clinic')

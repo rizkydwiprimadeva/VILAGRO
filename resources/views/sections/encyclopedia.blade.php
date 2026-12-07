@@ -7,7 +7,7 @@
                     Kenali sebelum terlambat
                 </span>
                 <h2 class="mt-4 font-headline-lg text-3xl font-extrabold tracking-tight text-primary sm:text-4xl">
-                    Ensiklopedia ancaman jagung
+                    Katalog Penyakit &amp; Hama Jagung
                 </h2>
                 <p class="mt-3 max-w-xl text-sm leading-6 text-on-surface-variant sm:text-base">
                     Pilih satu ancaman untuk melihat ringkasan gejala dan fase tanaman yang perlu diperhatikan.
