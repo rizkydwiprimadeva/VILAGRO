@@ -57,7 +57,7 @@
                             {{ match ($scanResult['status']) {
                                 'infected' => 'Dugaan penyakit',
                                 'uncertain' => 'Belum pasti',
-                                'healthy' => 'Tidak terdeteksi gejala',
+                                'healthy', 'no_detection' => 'Tidak terdeteksi gejala',
                                 default => 'Tidak teridentifikasi',
                             } }}
                         </span>

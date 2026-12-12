@@ -38,15 +38,14 @@
                             <span @class([
                                 'rounded-full px-3 py-1 text-xs font-semibold',
                                 'bg-error-container text-on-error-container' => $report->status === 'infected',
-                                'bg-primary-fixed text-primary' => $report->status === 'healthy',
+                                'bg-primary-fixed text-primary' => in_array($report->status, ['healthy', 'no_detection'], true),
                                 'bg-secondary-fixed text-on-secondary-fixed' => $report->status === 'uncertain',
-                                'bg-surface-container-low text-on-surface-variant' => $report->status === 'no_detection' || ! in_array($report->status, ['infected', 'healthy', 'uncertain'], true),
+                                'bg-surface-container-low text-on-surface-variant' => ! in_array($report->status, ['infected', 'healthy', 'uncertain', 'no_detection'], true),
                             ])>
                                 {{ match ($report->status) {
                                     'infected' => 'Dugaan penyakit',
-                                    'healthy' => 'Tidak terdeteksi gejala',
+                                    'healthy', 'no_detection' => 'Tidak terdeteksi gejala',
                                     'uncertain' => 'Belum pasti',
-                                    'no_detection' => 'Tidak teridentifikasi',
                                     default => 'Status tidak diketahui',
                                 } }}
                             </span>

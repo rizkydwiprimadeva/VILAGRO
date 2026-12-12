@@ -7,6 +7,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use UnexpectedValueException;
+use Exception;
 
 class CornDiseaseDetector
 {
@@ -27,7 +28,24 @@ class CornDiseaseDetector
      */
     public function detect(UploadedFile $image): array
     {
-        $imageContents = file_get_contents($image->getRealPath());
+        // 1. Validasi apakah file benar-benar berhasil diunggah oleh server
+        if (!$image->isValid()) {
+            throw new Exception('File gagal diunggah oleh server. Periksa ukuran file atau konfigurasi upload PHP.');
+        }
+
+        // 2. Ambil path file (menggunakan getRealPath, jika gagal pakai getPathname)
+        $path = $image->getRealPath();
+        if ($path === false || $path === '') {
+            $path = $image->getPathname();
+        }
+
+        // 3. Pastikan path tidak kosong sebelum dibaca
+        if (empty($path) || !file_exists($path)) {
+            throw new UnexpectedValueException('Path file kosong atau file tidak ditemukan. File mungkin terhapus sebelum diproses.');
+        }
+
+        // 4. Baca isi file
+        $imageContents = file_get_contents($path);
 
         if ($imageContents === false) {
             throw new UnexpectedValueException('The uploaded image could not be read.');
@@ -53,15 +71,18 @@ class CornDiseaseDetector
         }
 
         if ($payload['detections'] === []) {
+            $healthyDisease = config('corn_diseases.healthy', []);
+
             return [
-                'status' => 'no_detection',
-                'disease_class' => null,
-                'disease_name' => 'Belum Teridentifikasi',
-                'pathogen_latin' => '—',
-                'symptoms' => 'Model tidak menemukan penyakit yang dikenali. Hasil ini bukan konfirmasi bahwa tanaman sehat.',
-                'treatments' => [
-                    'Pastikan foto menampilkan tanaman jagung dan area gejala terlihat jelas.',
-                    'Ambil foto ulang dengan pencahayaan cukup dan fokus pada bagian tanaman yang bergejala.',
+                'status' => 'healthy',
+                'disease_class' => 'healthy',
+                'disease_name' => $healthyDisease['indonesian_name'] ?? 'Tanaman Sehat',
+                'pathogen_latin' => $healthyDisease['pathogen_latin'] ?? '—',
+                'symptoms' => $healthyDisease['symptoms'] ?? 'Model tidak menemukan gejala penyakit yang dikenali pada foto ini.',
+                'treatments' => $healthyDisease['treatments'] ?? [
+                    'Pertahankan sanitasi lahan dan pola tanam yang baik.',
+                    'Lakukan pemantauan rutin setiap beberapa hari.',
+                    'Pastikan pemupukan berimbang dan irigasi cukup.',
                 ],
                 'confidence' => null,
             ];

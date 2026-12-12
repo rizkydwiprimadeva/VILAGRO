@@ -74,7 +74,7 @@ class CornDetectionTest extends TestCase
         Storage::disk('local')->assertExists($report->image_path);
     }
 
-    public function test_no_detection_is_saved_without_sending_alerts(): void
+    public function test_no_detection_is_treated_as_healthy_without_sending_alerts(): void
     {
         $reporter = User::factory()->create();
         User::factory()->create([
@@ -100,12 +100,15 @@ class CornDetectionTest extends TestCase
         ]);
 
         $response->assertRedirectToRoute('scanner')
-            ->assertSessionHas('scan_result.status', 'no_detection')
+            ->assertSessionHas('scan_result.status', 'healthy')
+            ->assertSessionHas('scan_result.disease_class', 'healthy')
+            ->assertSessionHas('scan_result.disease_name', 'Daun Sehat')
             ->assertSessionHas('scan_result.recipient_count', 0);
         $this->assertDatabaseHas('disease_reports', [
             'user_id' => $reporter->id,
-            'status' => 'no_detection',
-            'disease_name' => 'Belum Teridentifikasi',
+            'status' => 'healthy',
+            'disease_class' => 'healthy',
+            'disease_name' => 'Daun Sehat',
         ]);
         $this->assertDatabaseCount('notifications', 0);
     }
